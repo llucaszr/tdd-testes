@@ -13,6 +13,8 @@ import {
   filterByPriority,
   isDuplicate,
   resetId,
+  sortTasks,
+  searchTasks,
 } from '../src/taskManager.js';
 
 // ============================================================
@@ -441,5 +443,94 @@ describe('isDuplicate', () => {
 
   it('deve retornar false para título diferente', () => {
     expect(isDuplicate(tasks, 'Trabalhar')).toBe(false);
+  });
+});
+
+// ============================================================
+// Exercício 6: Ordenar tarefas
+// ============================================================
+
+describe('sortTasks', () => {
+  it('deve retornar pendentes antes de concluídas', () => {
+    const tasks = [
+      { id: 1, title: 'Tarefa 1', completed: true },
+      { id: 2, title: 'Tarefa 2', completed: false },
+      { id: 3, title: 'Tarefa 3', completed: true },
+      { id: 4, title: 'Tarefa 4', completed: false },
+    ];
+    const sorted = sortTasks(tasks);
+    expect(sorted[0].id).toBe(2);
+    expect(sorted[1].id).toBe(4);
+    expect(sorted[2].id).toBe(1);
+    expect(sorted[3].id).toBe(3);
+  });
+
+  it('deve manter a ordem original para lista só com pendentes', () => {
+    const tasks = [
+      { id: 1, title: 'Tarefa 1', completed: false },
+      { id: 2, title: 'Tarefa 2', completed: false },
+    ];
+    const sorted = sortTasks(tasks);
+    expect(sorted[0].id).toBe(1);
+    expect(sorted[1].id).toBe(2);
+  });
+
+  it('deve manter a ordem original para lista só com concluídas', () => {
+    const tasks = [
+      { id: 1, title: 'Tarefa 1', completed: true },
+      { id: 2, title: 'Tarefa 2', completed: true },
+    ];
+    const sorted = sortTasks(tasks);
+    expect(sorted[0].id).toBe(1);
+    expect(sorted[1].id).toBe(2);
+  });
+
+  it('deve retornar array vazio para lista vazia', () => {
+    expect(sortTasks([])).toHaveLength(0);
+  });
+
+  it('deve retornar um NOVO array (imutabilidade)', () => {
+    const tasks = [{ id: 1, title: 'Tarefa 1', completed: false }];
+    const sorted = sortTasks(tasks);
+    expect(sorted).not.toBe(tasks);
+  });
+});
+
+// ============================================================
+// Exercício 7: Busca por texto
+// ============================================================
+
+describe('searchTasks', () => {
+  const tasks = [
+    { title: 'Estudar Vitest' },
+    { title: 'Trabalhar no projeto' },
+    { title: 'Testar aplicação' },
+  ];
+
+  it('deve encontrar tarefas cujo título contém a query', () => {
+    const result = searchTasks(tasks, 'est');
+    expect(result).toHaveLength(2);
+    expect(result[0].title).toBe('Estudar Vitest');
+    expect(result[1].title).toBe('Testar aplicação');
+  });
+
+  it('deve ser case-insensitive', () => {
+    const result = searchTasks(tasks, 'EST');
+    expect(result).toHaveLength(2);
+  });
+
+  it('deve retornar array vazio se nada for encontrado', () => {
+    const result = searchTasks(tasks, 'xyz');
+    expect(result).toHaveLength(0);
+  });
+
+  it('deve retornar todas as tarefas se a query for vazia', () => {
+    const result = searchTasks(tasks, '');
+    expect(result).toHaveLength(3);
+  });
+
+  it('deve retornar array vazio para lista vazia', () => {
+    const result = searchTasks([], 'algo');
+    expect(result).toHaveLength(0);
   });
 });
