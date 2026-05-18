@@ -11,6 +11,7 @@ import {
   countPending,
   validatePriority,
   filterByPriority,
+  isDuplicate,
   resetId,
 } from '../src/taskManager.js';
 
@@ -155,6 +156,12 @@ describe('addTask', () => {
 
   it('deve lançar erro para título numérico', () => {
     expect(() => addTask([], 42)).toThrow('Título inválido');
+  });
+
+  // Exercício 5
+  it('deve lançar erro quando o título já existe', () => {
+    const tasks = addTask([], 'Estudar');
+    expect(() => addTask(tasks, 'Estudar')).toThrow('Tarefa já existe');
   });
 });
 
@@ -410,5 +417,29 @@ describe('filterByPriority', () => {
 
   it('deve retornar array vazio para lista vazia', () => {
     expect(filterByPriority([], 'high')).toHaveLength(0);
+  });
+});
+
+// ============================================================
+// Exercício 5: Duplicatas
+// ============================================================
+
+describe('isDuplicate', () => {
+  const tasks = [{ title: 'Estudar' }];
+
+  it('deve retornar true para título igual', () => {
+    expect(isDuplicate(tasks, 'Estudar')).toBe(true);
+  });
+
+  it('deve retornar true para título igual (case-insensitive)', () => {
+    expect(isDuplicate(tasks, 'estudar')).toBe(true);
+  });
+
+  it('deve retornar true para título com espaços extras', () => {
+    expect(isDuplicate(tasks, '  Estudar  ')).toBe(true);
+  });
+
+  it('deve retornar false para título diferente', () => {
+    expect(isDuplicate(tasks, 'Trabalhar')).toBe(false);
   });
 });
