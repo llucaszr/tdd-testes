@@ -46,3 +46,22 @@ export function addTask(tasks, title) {
   const newTask = createTask(title);
   return [...tasks, newTask];
 }
+
+// ------------------------------------------------------------
+// Alteração de estado
+// ------------------------------------------------------------
+
+export function toggleTask(task) {
+  return {
+    ...task,
+    completed: !task.completed,
+  };
+}
+
+// ------------------------------------------------------------
+// Remoção
+// ------------------------------------------------------------
+
+export function removeTask(tasks, taskId) {
+  return tasks.filter((task) => task.id !== taskId);
+}
