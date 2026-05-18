@@ -101,6 +101,19 @@ export function filterByPriority(tasks, priority) {
   return tasks.filter((task) => task.priority === priority);
 }
 
+export function sortTasks(tasks) {
+  const pending = tasks.filter((task) => !task.completed);
+  const completed = tasks.filter((task) => task.completed);
+  return [...pending, ...completed];
+}
+
+export function searchTasks(tasks, query) {
+  const normalizedQuery = query.toLowerCase();
+  return tasks.filter((task) =>
+    task.title.toLowerCase().includes(normalizedQuery)
+  );
+}
+
 // ------------------------------------------------------------
 // Contagens
 // ------------------------------------------------------------
