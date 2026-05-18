@@ -9,6 +9,8 @@ import {
   countTasks,
   countCompleted,
   countPending,
+  validatePriority,
+  filterByPriority,
   resetId,
 } from '../src/taskManager.js';
 
@@ -92,6 +94,17 @@ describe('createTask', () => {
   it('deve fazer trim do título', () => {
     const task = createTask(' Título com espaços ');
     expect(task.title).toBe('Título com espaços');
+  });
+
+  // Exercício 4
+  it('deve criar uma tarefa com a prioridade especificada', () => {
+    const task = createTask('Tarefa Alta', 'high');
+    expect(task.priority).toBe('high');
+  });
+
+  it('deve criar uma tarefa com prioridade "medium" por padrão', () => {
+    const task = createTask('Tarefa Padrão');
+    expect(task.priority).toBe('medium');
   });
 });
 
@@ -343,5 +356,59 @@ describe('countPending', () => {
   it('deve retornar 0 quando todas as tarefas estão concluídas', () => {
     const allCompleted = tasks.map((t) => ({ ...t, completed: true }));
     expect(countPending(allCompleted)).toBe(0);
+  });
+});
+
+// ============================================================
+// Exercício 4: Prioridade
+// ============================================================
+
+describe('validatePriority', () => {
+  it('deve retornar true para "low"', () => {
+    expect(validatePriority('low')).toBe(true);
+  });
+
+  it('deve retornar true for "medium"', () => {
+    expect(validatePriority('medium')).toBe(true);
+  });
+
+  it('deve retornar true for "high"', () => {
+    expect(validatePriority('high')).toBe(true);
+  });
+
+  it('deve retornar false para valores inválidos', () => {
+    expect(validatePriority('urgente')).toBe(false);
+    expect(validatePriority('')).toBe(false);
+    expect(validatePriority(null)).toBe(false);
+  });
+});
+
+describe('filterByPriority', () => {
+  let tasks;
+
+  beforeEach(() => {
+    resetId();
+    tasks = [
+      createTask('Tarefa 1', 'low'),
+      createTask('Tarefa 2', 'high'),
+      createTask('Tarefa 3', 'high'),
+      createTask('Tarefa 4', 'medium'),
+    ];
+  });
+
+  it('deve retornar apenas tarefas com a prioridade especificada', () => {
+    const highPriority = filterByPriority(tasks, 'high');
+    expect(highPriority).toHaveLength(2);
+    expect(highPriority[0].title).toBe('Tarefa 2');
+    expect(highPriority[1].title).toBe('Tarefa 3');
+  });
+
+  it('deve retornar array vazio se nenhuma tarefa tiver a prioridade', () => {
+    const tasks_no_medium = tasks.filter(t => t.priority !== 'medium');
+    expect(filterByPriority(tasks_no_medium, 'medium')).toHaveLength(0);
+  });
+
+  it('deve retornar array vazio para lista vazia', () => {
+    expect(filterByPriority([], 'high')).toHaveLength(0);
   });
 });
