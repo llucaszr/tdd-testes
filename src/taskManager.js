@@ -23,15 +23,20 @@ export function validateTitle(title) {
   return trimmed.length >= 3;
 }
 
+export function validatePriority(priority) {
+  return ['low', 'medium', 'high'].includes(priority);
+}
+
 // ------------------------------------------------------------
 // Criação
 // ------------------------------------------------------------
 
-export function createTask(title) {
+export function createTask(title, priority = 'medium') {
   return {
     id: _nextId++,
     title: title.trim(),
     completed: false,
+    priority,
   };
 }
 
@@ -80,6 +85,10 @@ export function filterTasks(tasks, status) {
     default:
       return [...tasks];
   }
+}
+
+export function filterByPriority(tasks, priority) {
+  return tasks.filter((task) => task.priority === priority);
 }
 
 // ------------------------------------------------------------
